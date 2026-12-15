@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"mime"
@@ -67,7 +69,14 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	assetpath := getAssetPath(videoID, mediaType)
+	key := make([]byte, 32)
+	_, err = rand.Read(key)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error creating random key", err)
+		return
+	}
+	encodedIDURL := base64.RawURLEncoding.EncodeToString(key)
+	assetpath := getAssetPath(encodedIDURL, mediaType)
 	assetDiskPath := cfg.getAssetDiskPath(assetpath)
 	url := cfg.getAssetURL(assetpath)
 

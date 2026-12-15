@@ -5,8 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/google/uuid"
 )
 
 func (cfg apiConfig) ensureAssetsDir() error {
@@ -16,7 +14,7 @@ func (cfg apiConfig) ensureAssetsDir() error {
 	return nil
 }
 
-func getAssetPath(videoID uuid.UUID, mediaType string) string {
+func getAssetPath(videoID string, mediaType string) string {
 	ext := mediaTypeToExt(mediaType)
 	return fmt.Sprintf("%s%s", videoID, ext)
 }
@@ -27,6 +25,12 @@ func (cfg apiConfig) getAssetDiskPath(assetPath string) string {
 
 func (cfg apiConfig) getAssetURL(assetPath string) string {
 	return fmt.Sprintf("http://localhost:%s/assets/%s", cfg.port, assetPath)
+}
+
+func (cfg apiConfig) getAwsURL(assetKey string) string {
+	butcketName := os.Getenv("S3_BUCKET")
+	region := os.Getenv("S3_REGION")
+	return fmt.Sprintf("http://%s.s3.%s.amazonaws.com/%s", butcketName, region, assetKey)
 }
 
 func mediaTypeToExt(mediaType string) string {
