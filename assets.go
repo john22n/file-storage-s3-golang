@@ -30,7 +30,7 @@ func (cfg apiConfig) getAssetURL(assetPath string) string {
 func (cfg apiConfig) getAwsURL(assetKey string) string {
 	butcketName := os.Getenv("S3_BUCKET")
 	region := os.Getenv("S3_REGION")
-	return fmt.Sprintf("http://%s.s3.%s.amazonaws.com/%s", butcketName, region, assetKey)
+	return fmt.Sprintf("https://%s.s3.%s.amazonaws.com/%s", butcketName, region, assetKey)
 }
 
 func mediaTypeToExt(mediaType string) string {

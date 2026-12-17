@@ -79,7 +79,7 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 	}
 	_, err = tempFile.Seek(0, io.SeekStart)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "error reseting tmep file", err)
+		respondWithError(w, http.StatusInternalServerError, "error reseting temp file", err)
 		return
 	}
 	key := make([]byte, 32)
@@ -106,19 +106,34 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		directory = "other"
 	}
 
+	processedFilePath, err := processVideoForFastStart(tempFile.Name())
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error processing video file", err)
+		return
+	}
+
+	processedFile, err := os.Open(processedFilePath)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error opening processed file", err)
+		return
+	}
+	defer processedFile.Close()
+
 	encodedIDURL := base64.RawURLEncoding.EncodeToString(key)
 	assetpath := getAssetPath(encodedIDURL, mimeType)
 	keyPath := path.Join(directory, assetpath)
+
 	_, err = cfg.s3Client.PutObject(r.Context(), &s3.PutObjectInput{
 		Bucket:      aws.String(os.Getenv("S3_BUCKET")),
 		Key:         aws.String(keyPath),
-		Body:        tempFile,
+		Body:        processedFile,
 		ContentType: &mimeType,
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error uploading s3 ojbect", err)
 		return
 	}
+
 	url := cfg.getAwsURL(keyPath)
 
 	video.VideoURL = &url
@@ -162,4 +177,14 @@ func getVideoAspecRatio(filePath string) (string, error) {
 		return "9:16", nil
 	}
 	return "other", nil
+}
+
+func processVideoForFastStart(filePath string) (string, error) {
+	outputFilePath := fmt.Sprintf("%s.processing", filePath)
+	cmd := exec.Command("ffmpeg", "-i", filePath, "-c", "copy", "-movflags", "faststart", "-f", "mp4", outputFilePath)
+	err := cmd.Run()
+	if err != nil {
+		return "", fmt.Errorf("error running ffmpeg cmd: %w", err)
+	}
+	return outputFilePath, nil
 }
