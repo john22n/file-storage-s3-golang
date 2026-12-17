@@ -1,12 +1,17 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"os"
+	"os/exec"
+	"path"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -84,12 +89,29 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	directory := ""
+
+	aspectRatio, err := getVideoAspecRatio(tempFile.Name())
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error getting aspect ratio", err)
+		return
+	}
+
+	switch aspectRatio {
+	case "16:9":
+		directory = "landscape"
+	case "9:16":
+		directory = "portrait"
+	default:
+		directory = "other"
+	}
+
 	encodedIDURL := base64.RawURLEncoding.EncodeToString(key)
 	assetpath := getAssetPath(encodedIDURL, mimeType)
-
+	keyPath := path.Join(directory, assetpath)
 	_, err = cfg.s3Client.PutObject(r.Context(), &s3.PutObjectInput{
 		Bucket:      aws.String(os.Getenv("S3_BUCKET")),
-		Key:         aws.String(assetpath),
+		Key:         aws.String(keyPath),
 		Body:        tempFile,
 		ContentType: &mimeType,
 	})
@@ -97,7 +119,7 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 		respondWithError(w, http.StatusInternalServerError, "error uploading s3 ojbect", err)
 		return
 	}
-	url := cfg.getAwsURL(assetpath)
+	url := cfg.getAwsURL(keyPath)
 
 	video.VideoURL = &url
 	err = cfg.db.UpdateVideo(video)
@@ -107,4 +129,37 @@ func (cfg *apiConfig) handlerUploadVideo(w http.ResponseWriter, r *http.Request)
 	}
 
 	respondWithJSON(w, http.StatusOK, video)
+}
+
+func getVideoAspecRatio(filePath string) (string, error) {
+	type Stream struct {
+		Height int64 `json:"height"`
+		Width  int64 `json:"width"`
+	}
+	type FfProbeData struct {
+		Streams []Stream `json:"streams"`
+	}
+
+	var ffProbeData FfProbeData
+	var cmdResult bytes.Buffer
+	cmd := exec.Command("ffprobe", "-v", "error", "-print_format", "json", "-show_streams", filePath)
+	cmd.Stdout = &cmdResult
+	err := cmd.Run()
+	if err != nil {
+		return "", fmt.Errorf("error running comand: %s", err)
+	}
+	err = json.Unmarshal(cmdResult.Bytes(), &ffProbeData)
+	if err != nil {
+		return "", fmt.Errorf("error decoding command result: %s", err)
+	}
+
+	width := ffProbeData.Streams[0].Width
+	height := ffProbeData.Streams[0].Height
+
+	if width == 16*height/9 {
+		return "16:9", nil
+	} else if height == 16*width/9 {
+		return "9:16", nil
+	}
+	return "other", nil
 }
