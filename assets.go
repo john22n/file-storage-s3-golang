@@ -40,3 +40,9 @@ func mediaTypeToExt(mediaType string) string {
 	}
 	return "." + parts[1]
 }
+
+func (cfg apiConfig) getBucketKey(mediaType, directory, videoID string) string {
+	butcketName := os.Getenv("S3_BUCKET")
+	bucketKeyString := fmt.Sprintf("%s,%s/%s", butcketName, directory, getAssetPath(videoID, mediaType))
+	return bucketKeyString
+}

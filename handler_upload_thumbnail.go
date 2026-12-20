@@ -49,7 +49,6 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 
 	mediaType := header.Header.Get("Content-Type")
 	mimeType, _, err := mime.ParseMediaType(mediaType)
-	fmt.Print(mimeType)
 	if mimeType != "image/jpeg" && mimeType != "image/png" {
 		respondWithError(w, http.StatusBadRequest, "error getting mimetype", err)
 		return
