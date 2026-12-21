@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 808" role="img" aria-labelledby="title desc">
+  <title id="title">Go saves the playback URL after S3 accepts the MP4.</title>
+  <desc id="desc">Successful upload for an existing video. The browser refreshes the record and requests video bytes from CloudFront. Only a cache miss requires the assumed S3 origin.</desc>
+  <style>
+    text { font-family: Roboto, Arial, sans-serif; font-size: 15px; fill: #34485c; text-anchor: middle }
+    .name { font-weight: bold; font-size: 17px; fill: #142d40 }
+    .phase { text-anchor: start; font-weight: bold; fill: #086b64 }
+    .call, .reply { fill: none; stroke: #34485c; stroke-width: 1.6; marker-end: url(#solid) }
+    .reply { stroke-dasharray: 6 4; marker-end: url(#open) }
+  </style>
+  <defs>
+    <marker id="solid" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#34485c"/></marker>
+    <marker id="open" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#34485c"/></marker>
+    <rect id="participant" width="124" height="38" rx="5" fill="white" stroke="#9aafb9"/>
+  </defs>
+  <rect width="800" height="808" fill="#f5f8fa"/>
+  <text class="name" x="400" y="28">Go saves the playback URL after S3 accepts the MP4.</text>
+  <use href="#participant" x="10" y="46"/><text class="name" x="72" y="71">Browser</text>
+  <use href="#participant" x="190" y="46"/><text class="name" x="252" y="71">Go API</text>
+  <use href="#participant" x="348" y="46"/><text class="name" x="410" y="71">SQLite</text>
+  <use href="#participant" x="506" y="46"/><text class="name" x="568" y="71">CloudFront</text>
+  <use href="#participant" x="666" y="46"/><text class="name" x="728" y="71">S3</text>
+  <path d="M72 84V778M252 84V778M410 84V778M568 84V778M728 84V778" stroke="#9aafb9" stroke-dasharray="4 5"/>
+  <rect x="10" y="97" width="780" height="28" fill="#def4ed"/>
+  <text class="phase" x="22" y="116">Upload an MP4 for an existing video</text>
+  <text x="162" y="148">POST MP4 + JWT</text><path class="call" d="M72 156H252"/>
+  <text x="331" y="179">Look up video</text><path class="call" d="M252 187H410"/>
+  <text x="331" y="210">Row with owner ID</text><path class="reply" d="M410 218H252"/>
+  <path class="call" d="M252 234h32v58h-32"/>
+  <rect x="302" y="230" width="373" height="71" rx="5" fill="#e6edf4"/>
+  <text x="489" y="249">Check ownership and stage the file on disk.</text>
+  <text x="489" y="270">Use ffprobe to choose the S3 prefix.</text>
+  <text x="489" y="291">Run FFmpeg faststart on the MP4.</text>
+  <text x="490" y="322">PutObject with the processed MP4</text><path class="call" d="M252 330H728"/>
+  <text x="490" y="353">Upload succeeded</text><path class="reply" d="M728 361H252"/>
+  <text x="331" y="385">Save CDN URL</text><path class="call" d="M252 393H410"/>
+  <text x="162" y="417">200 · Updated video</text><path class="reply" d="M252 425H72"/>
+  <rect x="10" y="440" width="780" height="28" fill="#def4ed"/>
+  <text class="phase" x="22" y="459">Refresh the record and load the player</text>
+  <text x="162" y="493">GET /api/videos/{id}</text><path class="call" d="M72 501H252"/>
+  <text x="331" y="524">Read video</text><path class="call" d="M252 532H410"/>
+  <text x="331" y="555">Video row</text><path class="reply" d="M410 563H252"/>
+  <text x="162" y="586">200 · Video with URL</text><path class="reply" d="M252 594H72"/>
+  <text x="320" y="619">GET the CloudFront URL from video_url</text><path class="call" d="M72 627H568"/>
+  <rect x="352" y="642" width="410" height="95" fill="none" stroke="#486178"/>
+  <path d="M352 666H388L398 656V642" fill="none" stroke="#486178"/>
+  <text class="name" x="374" y="659">opt</text><text x="474" y="660">[cache miss]</text>
+  <text x="648" y="681">Fetch object</text><path class="call" d="M568 689H728"/>
+  <text x="648" y="714">MP4 bytes</text><path class="reply" d="M728 722H568"/>
+  <text x="320" y="758">MP4 bytes for playback</text><path class="reply" d="M568 766H72"/>
+  <text x="400" y="796">Solid arrows show calls. Dashed arrows show replies. The S3 origin is assumed.</text>
+</svg>

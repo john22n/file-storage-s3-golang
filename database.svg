@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 540" role="img" aria-labelledby="title desc">
+  <title id="title">A user can own many videos and have many refresh tokens.</title>
+  <desc id="desc">Both user_id columns reference users.id. Each refresh token requires a user. SQLite allows a null video owner, but the Go API always assigns one.</desc>
+  <style>
+    text { font-family: Roboto, Arial, sans-serif; font-size: 16px; fill: #34485c }
+    .heading { font-size: 18px; font-weight: bold; fill: #142d40 }
+    .key { font-weight: bold; font-size: 14px; fill: #086b64 }
+    .table { fill: white; stroke: #9aafb9 }
+    .link { fill: none; stroke: #086b64; stroke-width: 2 }
+  </style>
+  <rect width="700" height="540" fill="#f5f8fa"/>
+  <text class="heading" x="350" y="31" text-anchor="middle">A user can own many videos and have many refresh tokens.</text>
+  <rect class="table" x="22" y="166" width="224" height="200" rx="8"/>
+  <rect class="table" x="436" y="56" width="242" height="244" rx="8"/>
+  <rect class="table" x="436" y="320" width="242" height="196" rx="8"/>
+  <path fill="#def4ed" d="M23 207H245V235H23ZM437 121H677V149H437ZM437 385H677V413H437Z"/>
+  <text class="heading" x="39" y="193">users</text>
+  <text class="key" x="39" y="227">PK</text><text x="79" y="227">id</text>
+  <text class="key" x="39" y="255">UQ</text><text x="79" y="255">email</text>
+  <text x="79" y="283">password</text>
+  <text x="79" y="311">created_at</text>
+  <text x="79" y="339">updated_at</text>
+  <text class="heading" x="453" y="83">videos</text>
+  <text class="key" x="453" y="113">PK</text><text x="493" y="113">id</text>
+  <text class="key" x="453" y="141">FK</text><text x="493" y="141">user_id</text>
+  <text x="493" y="165">title</text>
+  <text x="493" y="189">description</text>
+  <text x="493" y="213">thumbnail_url</text>
+  <text x="493" y="237">video_url</text>
+  <text x="493" y="261">created_at</text>
+  <text x="493" y="285">updated_at</text>
+  <text class="heading" x="453" y="347">refresh_tokens</text>
+  <text class="key" x="453" y="377">PK</text><text x="493" y="377">token</text>
+  <text class="key" x="453" y="405">FK</text><text x="493" y="405">user_id</text>
+  <text x="493" y="429">expires_at</text>
+  <text x="493" y="453">revoked_at</text>
+  <text x="493" y="477">created_at</text>
+  <text x="493" y="501">updated_at</text>
+  <path class="link" d="M246 221H334V135H436M334 221V399H436M436 126L420 135 436 144M436 390L420 399 436 408"/>
+  <circle cx="334" cy="221" r="4" fill="#086b64"/>
+  <g fill="#f5f8fa" stroke="#086b64" stroke-width="2">
+    <circle cx="412" cy="135" r="6"/><circle cx="412" cy="399" r="6"/>
+  </g>
+  <text x="352" y="120">0..*</text><text x="352" y="384">0..*</text>
+  <text x="251" y="181">0..1 owner</text>
+  <text x="270" y="262">1 user</text>
+  <text class="key" x="24" y="414">PK</text><text x="64" y="414">Primary key</text>
+  <text class="key" x="24" y="440">FK</text><text x="64" y="440">Foreign key</text>
+  <text class="key" x="24" y="466">UQ</text><text x="64" y="466">Unique value</text>
+  <text class="key" x="24" y="492">0..*</text><text x="64" y="492">Zero or more</text>
+</svg>

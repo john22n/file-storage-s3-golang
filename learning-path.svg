@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 784" role="img" aria-labelledby="title desc">
+  <title id="title">Tubely stores videos in S3 and serves them through CloudFront</title>
+  <desc id="desc">UML activity diagram in commit order. Thumbnails stay local. CloudFront URLs replace the earlier five-minute S3 links.</desc>
+  <style>
+    text { font: 15px Roboto, Arial, sans-serif; fill: #34485c }
+    .label { font-size: 17px; font-weight: bold; fill: #142d40 }
+    .sha { text-anchor: end; fill: #086b64; font-size: 14px }
+    .edge { stroke: #176d68; stroke-width: 1.6; fill: none }
+  </style>
+  <defs>
+    <rect id="action" x="14" width="492" height="68" rx="16" fill="white" stroke="#9aafb9"/>
+    <path id="arrow" class="edge" d="M260 0v25m-5-6 5 6 5-6"/>
+  </defs>
+  <rect width="520" height="784" fill="#f5f8fa"/>
+  <text x="260" y="26" text-anchor="middle" class="label">S3 stores the videos. CloudFront delivers them.</text>
+  <text x="260" y="48" text-anchor="middle">Tubely · UML activity diagram in commit order</text>
+  <circle cx="260" cy="70" r="7" fill="#142d40"/>
+  <use href="#arrow" y="77"/>
+  <g transform="translate(0 103)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Track video edits in SQLite</text>
+    <text class="sha" x="488" y="26">ef0a6f9</text>
+    <text x="32" y="49">Set updated_at in the same SQL statement as the edit.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 197)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Store thumbnails on disk</text>
+    <text class="sha" x="488" y="26">b9b9897</text>
+    <text x="32" y="49">Save the image locally and keep its URL in the video row.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 291)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Upload videos to S3</text>
+    <text class="sha" x="488" y="26">5613d80</text>
+    <text x="32" y="49">Use PutObject to write an MP4 under a unique object key.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 385)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Group S3 keys by aspect ratio</text>
+    <text class="sha" x="488" y="26">0e1bc04</text>
+    <text x="32" y="49">Use ffprobe to choose a landscape, portrait or other prefix.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 479)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Let playback start before download ends</text>
+    <text class="sha" x="488" y="26">c2c737a</text>
+    <text x="32" y="49">Move MP4 metadata to the front with FFmpeg faststart.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 573)">
+    <use href="#action"/>
+    <text class="label" x="32" y="26">Limit direct S3 access to five minutes</text>
+    <text class="sha" x="488" y="26">50e7eb2</text>
+    <text x="32" y="49">Store the bucket and key. Sign a fresh URL on each read.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <g transform="translate(0 667)">
+    <rect x="14" width="492" height="68" rx="16" fill="#def4ed" stroke="#176d68"/>
+    <text class="label" x="32" y="26">Switch playback to CloudFront</text>
+    <text class="sha" x="488" y="26">a438217</text>
+    <text x="32" y="49">Keep S3 storage. Save the CDN URL instead of signing reads.</text>
+    <use href="#arrow" y="68"/>
+  </g>
+  <circle cx="260" cy="771" r="10" stroke="#142d40" stroke-width="1.5" fill="none"/>
+  <circle cx="260" cy="771" r="6" fill="#142d40"/>
+</svg>
