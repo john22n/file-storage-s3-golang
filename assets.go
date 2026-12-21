@@ -19,6 +19,11 @@ func getAssetPath(videoID string, mediaType string) string {
 	return fmt.Sprintf("%s%s", videoID, ext)
 }
 
+func getCFURL(assetKey string) string {
+	cfURL := os.Getenv("S3_CF_DISTRO")
+	return fmt.Sprintf("%s/%s", cfURL, assetKey)
+}
+
 func (cfg apiConfig) getAssetDiskPath(assetPath string) string {
 	return filepath.Join(cfg.assetsRoot, assetPath)
 }
